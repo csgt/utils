@@ -83,7 +83,7 @@ Modules, routes, menu entries and permissions are data-driven and built by seede
 
 ### Frontend
 
-Vue 3 (SFCs) + AdminLTE, built with Vite (Node {{NODE_VERSION}}) from `resources/js/app.js`.
+Vue 3 (SFCs) + Bootstrap 5, built with Vite (Node {{NODE_VERSION}}) from `resources/js/app.js`.
 
 <!-- EDIT: note this project's frontend particularities (extra libraries, DataTables, leftover deps, etc.). -->
 

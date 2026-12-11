@@ -1,21 +1,24 @@
 <template>
     <div class="card mb-1" :class="color">
-        <div class="card-header">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
             <span>{{ module.description }}</span>
-            <div class="card-tools">
-                <button class="btn btn-tool" @click="set(false)">
-                    <i class="fa-regular fa-square text-danger"></i>
+            <div class="d-flex gap-1">
+                <button type="button" class="btn btn-sm" aria-label="Quitar todos los permisos" @click="set(false)">
+                    <i class="fa-regular fa-square text-danger" aria-hidden="true"></i>
                 </button>
-                <button class="btn btn-tool" @click="set(true)">
-                    <i class="fa-regular fa-square-check text-success"></i>
+                <button type="button" class="btn btn-sm" aria-label="Seleccionar todos los permisos" @click="set(true)">
+                    <i class="fa-regular fa-square-check text-success" aria-hidden="true"></i>
                 </button>
                 <button
                     type="button"
-                    class="btn btn-tool"
+                    class="btn btn-sm"
+                    aria-label="Mostrar u ocultar permisos"
+                    aria-expanded="false"
+                    :aria-controls="'collapse_body' + module.name"
                     data-bs-toggle="collapse"
                     :data-bs-target="'#collapse_body' + module.name"
                 >
-                    <i class="fas fa-minus"></i>
+                    <i class="fas fa-minus" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
