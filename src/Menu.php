@@ -3,6 +3,7 @@
 namespace Csgt\Utils;
 
 use Request;
+use Illuminate\Support\Collection;
 use Csgt\Menu\Menu as MenuC;
 use App\Models\Menu\Menu as MMenu;
 
@@ -87,6 +88,46 @@ class Menu
         }
 
         return $menu;
+    }
+
+    /**
+     * Menu tree for <csgt-layout :menu="...">: [{label, icon, url, active, children}].
+     * Leaves carry their url; the leaf matching the current route (same rule as menu()) and
+     * its ancestors are marked active.
+     */
+    public static function nodes(): array
+    {
+        if (! auth()->check()) {
+            return [];
+        }
+
+        $collection = collect(cache()->rememberForever('menu-collection-v2-' . auth()->id(), function () {
+            return self::menuForRole()->toArray();
+        }));
+
+        $route    = (string) optional(Request::route())->getName();
+        $position = strrpos($route, '.');
+        $selected = $position === false ? null : substr($route, 0, $position) . '.index';
+
+        return self::tree($collection, $selected);
+    }
+
+    public static function tree(Collection $items, ?string $selected, ?string $parent = null): array
+    {
+        return $items->where('parent_route', $parent)->map(function ($item) use ($items, $selected) {
+            $children = self::tree($items, $selected, $item['route']);
+            $isBranch = ! empty($item['has_children']);
+
+            return [
+                'label'    => __($item['name']),
+                'icon'     => (string) ($item['icon'] ?? ''),
+                'url'      => $isBranch ? null : route($item['route']),
+                'active'   => $isBranch
+                    ? in_array(true, array_column($children, 'active'), true)
+                    : $item['route'] === $selected,
+                'children' => $children,
+            ];
+        })->values()->all();
     }
 
     public static function json()
