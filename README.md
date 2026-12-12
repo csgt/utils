@@ -21,6 +21,7 @@ composer require csgt/utils:^10.0
 | 8.0             | yes        | names      | 7            | en         | 3.2.0-beta  | 2   | ?   | nginx     |
 | 9.0             | yes        | names      | 8            | en         | 4.0.0-alpha | 3   | 8.1 | octane    |
 | 10.0            | yes        | names      | 8            | en         | 4.0.0-alpha | 3   | 8.2 | octane    |
+| 10.1            | yes        | names      | 8            | en         | `@csgt/sidebar` 5 | 3 | 8.2 | octane    |
 
 ## Menu
 
@@ -29,6 +30,24 @@ To render the menu, use the following snippet. This will auto-generate the requi
 ```
 {!! \Csgt\Utils\Menu::menu() !!}
 ```
+
+That renders server-side HTML for `@csgt/sidebar` 4 (and for the `#menu` slot of `<csgt-layout>`).
+
+### `Menu::nodes()` (`@csgt/sidebar` ^5)
+
+`@csgt/sidebar` 5 renders the menu in Vue from JSON. `Menu::nodes()` returns the permitted menu of the authenticated user as a nested array, with labels already translated and the active branch flagged:
+
+```php
+\Csgt\Utils\Menu::nodes();
+// [
+//   ['label' => 'Home', 'icon' => 'fas fa-home', 'url' => '/home', 'active' => true, 'children' => []],
+//   ['label' => 'Catalogs', 'icon' => 'fas fa-book', 'url' => null, 'active' => false, 'children' => [
+//       ['label' => 'Products', 'icon' => null, 'url' => '/products', 'active' => false, 'children' => []],
+//   ]],
+// ]
+```
+
+Pass it to the layout in your Blade: `:menu="{{ json_encode(\Csgt\Utils\Menu::nodes(), JSON_INVALID_UTF8_SUBSTITUTE) }}"`. The `ids` and `names` tree structures are both supported, and results share the menu cache (key `menu-collection-v2-{id}`). `Menu::tree()` is the pure part (a collection and the selected route in, the tree out) and can be tested without a database. `Menu::json()` is kept for compatibility. The account actions (profile, logout) are props and slots of the layout, not menu nodes.
 
 ## CI/CD Pipeline
 
